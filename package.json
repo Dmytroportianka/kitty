@@ -1,0 +1,24 @@
+{
+  "name": "kitty",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "bun install --frozen-lockfile && bunx tsc --noEmit && bun test src",
+    "verify:clean": "sh scripts/verify-clean.sh",
+    "test": "bun test src",
+    "start": "bun src/server.ts",
+    "dev": "bun --watch src/server.ts",
+    "test:watch": "bun test --watch src",
+    "test:e2e": "playwright test",
+    "test:visual": "playwright test tests/e2e/visual.spec.ts",
+    "build:pages": "bun scripts/build-pages.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "bun-types": "^1.4.5",
+    "typescript": "^5.8.0"
+  },
+  "dependencies": {
+    "intro.js": "^8.7.0"
+  }
+}

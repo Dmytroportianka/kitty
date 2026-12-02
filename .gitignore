@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.pw-browsers/
+.bun-tmp/
+test-results/
+playwright-report/
+blob-results/
+data/
+.codetree/

@@ -1,0 +1,263 @@
+[
+  {
+    "name": "empty-state",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  {
+    "name": "with-sample-case",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "fill:#clinic=Happy Paws Vet",
+      "fill:#date=2026-11-20",
+      "fill:#description=Annual checkup + vaccines",
+      "fill:#total=240",
+      "fill:#insurance-paid=180"
+    ]
+  },
+  {
+    "name": "tour-step-1-dropzone",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "click:[data-tour=\"restart-tour\"]"
+    ]
+  },
+  {
+    "name": "tour-step-2-summary",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "click:[data-tour=\"restart-tour\"]",
+      "click:.introjs-nextbutton"
+    ]
+  },
+  {
+    "name": "tour-step-3-table",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "click:[data-tour=\"restart-tour\"]",
+      "click:.introjs-nextbutton",
+      "click:.introjs-nextbutton"
+    ]
+  },
+  {
+    "name": "duplicate-split-candidate",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "fill:#clinic=Setter Animal Hospital",
+      "fill:#date=2025-01-05",
+      "fill:#description=Surgery",
+      "fill:#total=500",
+      "fill:#insurance-paid=100",
+      "click:#add-btn",
+      "fill:#clinic=Setter Animal Hosp.",
+      "fill:#date=2025-01-20",
+      "fill:#description=Surgery",
+      "fill:#total=500",
+      "fill:#insurance-paid=80",
+      "click:#add-btn"
+    ]
+  },
+  {
+    "name": "duplicate-split-merged",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "fill:#clinic=Setter Animal Hospital",
+      "fill:#date=2025-01-05",
+      "fill:#description=Surgery",
+      "fill:#total=500",
+      "fill:#insurance-paid=100",
+      "click:#add-btn",
+      "fill:#clinic=Setter Animal Hosp.",
+      "fill:#date=2025-01-20",
+      "fill:#description=Surgery",
+      "fill:#total=500",
+      "fill:#insurance-paid=80",
+      "click:#add-btn",
+      "click:[data-merge]"
+    ]
+  },
+  {
+    "name": "duplicate-split-verify-warning",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "fill:#clinic=Setter Animal Hospital",
+      "fill:#date=2025-01-05",
+      "fill:#description=Surgery",
+      "fill:#total=500",
+      "fill:#insurance-paid=100",
+      "click:#add-btn",
+      "fill:#clinic=Setter Animal Hosp.",
+      "fill:#date=2025-01-20",
+      "fill:#description=Surgery",
+      "fill:#total=500",
+      "fill:#insurance-paid=80",
+      "click:#add-btn",
+      "click:[data-merge]",
+      "click:[data-verify]",
+      "click:.payline:first-of-type [data-excl]",
+      "click:.payline.excl [data-incl]"
+    ]
+  },
+  {
+    "name": "duplicate-split-payment-excluded",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "fill:#clinic=Setter Animal Hospital",
+      "fill:#date=2025-01-05",
+      "fill:#description=Surgery",
+      "fill:#total=500",
+      "fill:#insurance-paid=100",
+      "click:#add-btn",
+      "fill:#clinic=Setter Animal Hosp.",
+      "fill:#date=2025-01-20",
+      "fill:#description=Surgery",
+      "fill:#total=500",
+      "fill:#insurance-paid=80",
+      "click:#add-btn",
+      "click:[data-merge]",
+      "click:[data-verify]",
+      "click:.payline:first-of-type [data-excl]"
+    ]
+  },
+  {
+    "name": "duplicate-split-verified",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "fill:#clinic=Setter Animal Hospital",
+      "fill:#date=2025-01-05",
+      "fill:#description=Surgery",
+      "fill:#total=500",
+      "fill:#insurance-paid=100",
+      "click:#add-btn",
+      "fill:#clinic=Setter Animal Hosp.",
+      "fill:#date=2025-01-20",
+      "fill:#description=Surgery",
+      "fill:#total=500",
+      "fill:#insurance-paid=80",
+      "click:#add-btn",
+      "click:[data-merge]",
+      "click:[data-verify]"
+    ]
+  },
+  {
+    "name": "refund-adjustment-row",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "fill:#clinic=Happy Paws Vet",
+      "fill:#date=2026-11-01",
+      "fill:#description=Annual checkup + vaccines",
+      "fill:#total=240",
+      "fill:#insurance-paid=100",
+      "click:#add-btn"
+    ]
+  },
+  {
+    "name": "refund-adjustment-labelled",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "fill:#clinic=Happy Paws Vet (North)",
+      "fill:#date=2026-11-20",
+      "fill:#description=Annual checkup + vaccines",
+      "fill:#total=240",
+      "fill:#insurance-paid=-20",
+      "click:#add-btn"
+    ]
+  },
+  {
+    "name": "refund-adjustment-payline",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "fill:#clinic=Refund Clinic",
+      "fill:#date=2026-11-20",
+      "fill:#description=Visit with refund",
+      "fill:#total=100",
+      "fill:#insurance-paid=100",
+      "fill:#owner-paid=-20",
+      "click:#add-btn"
+    ]
+  },
+  {
+    "name": "refund-adjustment-summary",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "fill:#clinic=Happy Paws Vet (North)",
+      "fill:#date=2026-11-20",
+      "fill:#description=Annual checkup + vaccines",
+      "fill:#total=240",
+      "fill:#insurance-paid=-20",
+      "click:#add-btn"
+    ]
+  },
+  {
+    "name": "refund-adjustment-edit-form",
+    "route": "/",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "actions": [
+      "fill:#clinic=Happy Paws Vet (North)",
+      "fill:#date=2026-11-20",
+      "fill:#description=Annual checkup + vaccines",
+      "fill:#total=240",
+      "fill:#insurance-paid=-20",
+      "click:#add-btn",
+      "click:[data-edit]"
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    // Skip checking of declaration files: nested checkouts can see a second
+    // copy of Bun's types via a parent workspace (its @types/bun), which
+    // otherwise reports hundreds of duplicate-identifier errors. Src files
+    // are still fully checked.
+    "skipLibCheck": true,
+    "types": ["bun-types"]
+  }
+}

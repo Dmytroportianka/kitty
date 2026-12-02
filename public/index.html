@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vet Bill Case — one reconciled case</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./introjs.css" />
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 960px; margin: 0 auto; padding: 1rem 1.25rem 4rem; line-height: 1.45; color: #1a1a1a; }
+    header { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+    header h1 { font-size: 1.4rem; margin: 0.5rem 0; }
+    .muted { color: #666; }
+    section { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    section h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+    #dropzone { border: 2px dashed #888; border-radius: 8px; padding: 1.5rem; text-align: center; cursor: pointer; }
+    #dropzone.dragover { border-color: #0a6; background: #f0fff6; }
+    form#add-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    form#add-form label { display: flex; flex-direction: column; font-size: 0.85rem; gap: 0.2rem; }
+    form#add-form .full { grid-column: 1 / -1; }
+    input, button { font: inherit; padding: 0.35rem 0.5rem; }
+    button { cursor: pointer; }
+    #notice { min-height: 1.4em; font-weight: 600; }
+    #notice.info { color: #0a5; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid #ddd; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+    .badge { display: inline-block; border-radius: 999px; padding: 0 0.5em; font-size: 0.8em; background: #eee; }
+    .badge.paid { background: #d6f5dd; }
+    .badge.partial { background: #fff3c4; }
+    .badge.unpaid { background: #ffd9d9; }
+    .badge.unknown { background: #e3e3e3; }
+    .badge.merged { background: #dbe7ff; }
+    .badge.overpaid { background: #f3d1ff; }
+    .badge.adjustment { background: #e8e0ff; }
+    .payline.adjustment { font-style: italic; }
+    .src { display: inline-block; border: 1px solid #ccc; border-radius: 4px; padding: 0 0.3em; margin: 0 0.2em 0.2em 0; font-size: 0.8em; }
+    .src button { padding: 0 0.25em; margin-left: 0.25em; }
+    .cand { border: 1px solid #e0c36a; background: #fffdf2; border-radius: 6px; padding: 0.5rem; margin: 0.5rem 0; }
+    .payline { font-size: 0.8em; margin-top: 0.2em; }
+    .payline.excl { text-decoration: line-through; color: #666; }
+    .payline.excl button { text-decoration: none; }
+    .payline button, .verify-warn button { font-size: 0.85em; padding: 0 0.35em; margin-left: 0.25em; }
+    .verify-warn { margin-top: 0.3em; }
+    .warn { display: inline-block; border-radius: 999px; padding: 0 0.5em; font-size: 0.8em; background: #fff3c4; font-weight: 600; }
+    .row-actions button { margin-right: 0.3rem; margin-bottom: 0.2rem; font-size: 0.85em; }
+    #summary-grid { display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 1rem; }
+    #summary-grid strong { font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Vet Bill Case</h1>
+    <span class="muted">one place for every vet document — what was billed, what insurance paid, what you still owe</span>
+    <span style="flex:1"></span>
+    <button type="button" data-tour="restart-tour" id="restart-tour">Restart tour</button>
+  </header>
+
+  <div id="notice" role="status" aria-live="polite"></div>
+
+  <section data-tour="dropzone" id="drop-section" aria-label="Drop documents">
+    <h2>1. Drop documents</h2>
+    <div id="dropzone" tabindex="0">
+      <p><strong>Drop</strong> invoices, receipts, or insurance statements (EOBs) here, or click to choose files.</p>
+      <p class="muted">Files stay on this machine. The same file twice is kept once — never double-counted.</p>
+      <input type="file" id="file-input" multiple hidden />
+    </div>
+  </section>
+
+  <section data-tour="add-form" id="form-section" aria-label="Describe the charge">
+    <h2>2. Describe the charge</h2>
+    <form id="add-form">
+      <label>Clinic <input id="clinic" name="clinic" autocomplete="off" placeholder="Happy Paws Vet" /></label>
+      <label>Date <input id="date" name="date" type="date" /></label>
+      <label class="full">Description <input id="description" name="description" autocomplete="off" placeholder="Annual checkup + vaccines" /></label>
+      <label>Total billed ($) <input id="total" name="total" type="number" min="0" step="0.01" placeholder="240" /></label>
+      <label>Insurance paid ($) <input id="insurance-paid" name="insurance-paid" type="number" step="0.01" placeholder="180" /></label>
+      <label>You paid ($) <input id="owner-paid" name="owner-paid" type="number" step="0.01" placeholder="0" /></label>
+      <div class="full">
+        <button type="submit" id="add-btn">Add to case</button>
+        <button type="button" id="cancel-edit" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <p class="muted">Dropped files use these details when an amount is filled in; otherwise they wait as editable stubs. Use a negative amount for a refund/adjustment.</p>
+  </section>
+
+  <section data-tour="summary" id="summary-section" aria-label="Paid versus owed">
+    <h2>3. Paid vs. still owed</h2>
+    <div id="summary-grid">
+      <div>Billed<br /><strong id="summary-billed">$0.00</strong></div>
+      <div>Insurance paid<br /><strong id="summary-paid">$0.00</strong></div>
+      <div>You paid<br /><strong id="summary-owner-paid">$0.00</strong></div>
+      <div>You still owe<br /><strong id="summary-owed">$0.00</strong></div>
+      <div>Entries<br /><strong id="summary-count">0</strong></div>
+    </div>
+  </section>
+
+  <section data-tour="case-table" id="table-section" aria-label="Your reconciled case">
+    <h2>4. Your reconciled case</h2>
+    <div id="empty-state">No charges yet — add your first one with the form above, or drop a document.</div>
+    <table id="case-table" hidden>
+      <thead>
+        <tr><th>Date</th><th>Clinic</th><th>Description</th><th>Total</th><th>Ins. paid</th><th>Owed</th><th>Status</th><th>Sources</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="case-body"></tbody>
+    </table>
+    <div id="candidates"></div>
+  </section>
+
+  <section aria-label="Backup">
+    <h2>Backup</h2>
+    <p class="muted">Local backup file only — nothing leaves this machine.</p>
+    <button type="button" id="export-btn">Export backup</button>
+    <label>Restore <input type="file" id="import-input" accept="application/json" /></label>
+  </section>
+
+  <script src="./app.js" type="module"></script>
+</body>
+</html>
