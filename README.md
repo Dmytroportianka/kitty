@@ -115,3 +115,7 @@ bun run build:pages   # writes dist/ (index.html, app.js, introjs.css)
 `.github/workflows/pages.yml` runs that build on every push to `main` and
 deploys `dist/` with GitHub Pages (source: GitHub Actions). All asset paths
 are relative, so the project-site subpath (`/kitty/`) works unchanged.
+
+## License
+
+[MIT](LICENSE) © 2026 Dmytro Portianka
