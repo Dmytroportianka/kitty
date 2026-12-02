@@ -1,6 +1,7 @@
 # Kitty — Vet Bill Case
 
 [**Open the live app →**](https://dmytroportianka.github.io/kitty/)
+[![Deploy GitHub Pages](https://github.com/Dmytroportianka/kitty/actions/workflows/pages.yml/badge.svg)](https://github.com/Dmytroportianka/kitty/actions/workflows/pages.yml)
 
 A single-user, local-only web app. Drop every vet document in one place —
 clinic invoices, card receipts, insurance statements (EOBs) — and get **one
