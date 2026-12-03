@@ -3,16 +3,23 @@
 [**Open the live app →**](https://dmytroportianka.github.io/kitty/)
 [![Deploy GitHub Pages](https://github.com/Dmytroportianka/kitty/actions/workflows/pages.yml/badge.svg)](https://github.com/Dmytroportianka/kitty/actions/workflows/pages.yml)
 
-A single-user, local-only web app. Drop every vet document in one place —
+A single-user, local-first web app. Drop every vet document in one place —
 clinic invoices, card receipts, insurance statements (EOBs) — and get **one
 reconciled case** answering: what was billed, what insurance paid, and what
 you still owe.
 
+The deterministic core owns every number. An optional **Muse Ember** review
+(`muse-ember-1.0` through the Meta Model API, bring your own key) explains the
+case in plain language, flags what looks off, and drafts a letter. Without a
+key the app works exactly the same and makes no network calls.
+
+[**Watch the 80-second demo →**](demo/kitty-demo.mp4)
+
 ![Kitty screenshot](docs/screenshot.png)
 
-Token-cheap v1: no LLM, no OCR, no cloud, no accounts. Everything runs in the
-browser; files and entries persist in IndexedDB on this machine, the
-tour-seen flag in `localStorage`.
+No accounts, no cloud storage, no OCR. Files and entries persist in IndexedDB
+on this machine; the tour-seen flag and your Model API key (if you add one)
+live in `localStorage`.
 
 ## Run
 
@@ -100,9 +107,48 @@ bunx playwright install chromium
    flag; overpayment stays `paid` + flag). The summary totals billed,
    insurance-paid, you-paid, and still-owed (billed = paid + still owed).
 
-A first-run guided tour (intro.js, vendored locally — the page makes no
-network calls) walks through drop → describe → summary → case, and restarts
-from the **Restart tour** button. Backup / restore is a local JSON file only.
+A first-run guided tour (intro.js, vendored locally) walks through drop →
+describe → summary → case → Ember, and restarts from the **Restart tour**
+button. Backup / restore is a local JSON file only.
+
+## Muse Ember (bring your own key)
+
+The public app ships no secret, so Ember runs browser-to-Meta: paste a
+pay-as-you-go Meta Model API key under **Settings → Model API key**. It is
+stored in this browser's `localStorage` and sent only as a Bearer header to
+`api.meta.ai`. Muse Code subscription keys are refused for direct API calls
+(HTTP 403 `client_attestation_denied`), so use a pay-as-you-go key.
+
+One click = exactly one request to `muse-ember-1.0` with JSON-Schema
+structured output. What is sent:
+
+- computed totals: billed, insurance paid, owner paid, still owed;
+- per entry: clinic, date, description, amounts, derived status, payment
+  lines, merged/verified flags, and a document count.
+
+What is not sent: file bytes, file names, hashes, or MIME types. The panel
+shows the exact JSON first under "What will be sent".
+
+The model returns a summary, findings with severities, next steps, and a
+draft letter. The call has a 60-second timeout, no retries, and a cancel
+button. A 402 means the key's team has an unresolved billing issue; the UI
+points at `dev.meta.ai/billing`.
+
+![Muse Ember review](docs/ember-review.png)
+
+## Demo recording
+
+[`demo/kitty-demo.mp4`](demo/kitty-demo.mp4) is the 80-second submission
+video: a real Playwright browser session driving the UI, with intro.js
+explanation bubbles and an Ember review. Regenerate it with:
+
+```bash
+bun run demo:record                       # fixture replay (no key needed)
+MODEL_API_KEY=... bun run demo:record     # live muse-ember-1.0 call
+```
+
+The script fails if the finished cut is over 3 minutes, and writes both the
+mp4 and the `docs/ember-review.png` still.
 
 ## GitHub Pages
 
@@ -114,7 +160,8 @@ bun run build:pages   # writes dist/ (index.html, app.js, introjs.css)
 
 `.github/workflows/pages.yml` runs that build on every push to `main` and
 deploys `dist/` with GitHub Pages (source: GitHub Actions). All asset paths
-are relative, so the project-site subpath (`/kitty/`) works unchanged.
+are relative, so the project-site subpath (`/kitty/`) works unchanged. The
+build is static: no key is ever baked in, and each visitor brings their own.
 
 ## License
 

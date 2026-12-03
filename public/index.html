@@ -46,6 +46,27 @@
     .row-actions button { margin-right: 0.3rem; margin-bottom: 0.2rem; font-size: 0.85em; }
     #summary-grid { display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 1rem; }
     #summary-grid strong { font-size: 1.2rem; }
+    .badge.model { background: #e8e0ff; }
+    .ember-actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+    #ember-status.error { color: #b00020; }
+    #ember-result { margin-top: 1rem; border-top: 1px solid #eee; padding-top: 0.75rem; }
+    #ember-result h3 { font-size: 0.95rem; margin: 1rem 0 0.35rem; }
+    .sev { display: inline-block; border-radius: 999px; padding: 0 0.5em; font-size: 0.75em; font-weight: 600; margin-right: 0.4rem; text-transform: uppercase; }
+    .sev.info { background: #e3e3e3; }
+    .sev.warning { background: #fff3c4; }
+    .sev.critical { background: #ffd9d9; }
+    .finding { border-left: 3px solid #ddd; padding: 0.35rem 0.6rem; margin: 0.4rem 0; }
+    .finding.warning { border-color: #e0c36a; }
+    .finding.critical { border-color: #d66; }
+    .finding p { margin: 0.2rem 0 0; font-size: 0.9rem; }
+    #ember-letter, #ember-payload { white-space: pre-wrap; background: #fafafa; border: 1px solid #eee; border-radius: 6px; padding: 0.75rem; font-size: 0.85rem; overflow: auto; max-height: 22rem; }
+    #ember-payload-wrap { margin-top: 0.75rem; }
+    #settings { margin-top: 1.5rem; border-top: 1px solid #ddd; padding-top: 1rem; }
+    #settings summary { cursor: pointer; font-weight: 600; }
+    .settings-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .settings-row input { flex: 1 1 20rem; min-width: 12rem; }
+    #model-key-status.error { color: #b00020; }
+    .introjs-tooltip { width: 420px; min-width: 320px; max-width: 440px; }
   </style>
 </head>
 <body>
@@ -107,12 +128,47 @@
     <div id="candidates"></div>
   </section>
 
+  <section data-tour="ember" id="ember-section" aria-label="Muse Ember review">
+    <h2>5. Ask Muse Ember <span class="badge model">muse-ember-1.0</span></h2>
+    <p class="muted">Ember reviews the reconciled case in plain language: what you owe, what looks off, and a draft letter. It sees <strong>only this case summary</strong> — never your files or file names.</p>
+    <div class="ember-actions">
+      <button type="button" id="ember-review">Review my case with Muse Ember</button>
+      <button type="button" id="ember-cancel" hidden>Cancel</button>
+      <span id="ember-status" class="muted" role="status" aria-live="polite"></span>
+    </div>
+    <details id="ember-payload-wrap">
+      <summary>What will be sent</summary>
+      <pre id="ember-payload"></pre>
+    </details>
+    <div id="ember-result" hidden>
+      <p id="ember-summary"></p>
+      <div id="ember-findings"></div>
+      <h3>Next steps</h3>
+      <ol id="ember-next"></ol>
+      <h3>Draft letter <button type="button" id="ember-copy">Copy letter</button></h3>
+      <pre id="ember-letter"></pre>
+      <p id="ember-meta" class="muted"></p>
+    </div>
+  </section>
+
   <section aria-label="Backup">
     <h2>Backup</h2>
     <p class="muted">Local backup file only — nothing leaves this machine.</p>
     <button type="button" id="export-btn">Export backup</button>
     <label>Restore <input type="file" id="import-input" accept="application/json" /></label>
   </section>
+
+  <details id="settings">
+    <summary>Settings — Model API key</summary>
+    <p class="muted">Muse Ember runs on the Meta Model API with a pay-as-you-go <code>MODEL_API_KEY</code>. The key is stored in this browser only and sent only to <code>api.meta.ai</code>.</p>
+    <div class="settings-row">
+      <label for="model-key">API key</label>
+      <input id="model-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste a pay-as-you-go Model API key" />
+      <button type="button" id="model-key-save">Save</button>
+      <button type="button" id="model-key-forget">Forget</button>
+    </div>
+    <p id="model-key-status" class="muted" role="status" aria-live="polite"></p>
+  </details>
 
   <script src="./app.js" type="module"></script>
 </body>

@@ -26,6 +26,15 @@ import {
   type FileSource,
   type PaymentLine,
 } from "./case";
+import {
+  EmberError,
+  buildCaseSnapshot,
+  forgetEmberKey,
+  loadEmberKey,
+  reviewCaseWithEmber,
+  saveEmberKey,
+  type EmberResult,
+} from "./ember";
 
 const TOUR_SEEN_KEY = "tourSeen";
 const DISMISSED_KEY = "vetbill.dismissed";
@@ -201,6 +210,106 @@ async function handleFiles(files: FileList | File[]): Promise<void> {
   render();
 }
 
+/* ---------------- Muse Ember (bring your own key) ---------------- */
+
+let emberAbort: AbortController | null = null;
+let reviewedSignature: string | null = null;
+
+function setEmberStatus(msg: string, isError = false): void {
+  const el = $("#ember-status");
+  el.textContent = msg;
+  el.className = isError ? "error" : "muted";
+}
+
+function refreshKeyStatus(): void {
+  const el = $("#model-key-status");
+  el.textContent = loadEmberKey(localStorage)
+    ? "Key saved in this browser."
+    : "No key saved — paste a pay-as-you-go Model API key to enable Ember.";
+  el.className = "muted";
+}
+
+function clearEmberResult(): void {
+  $("#ember-result").hidden = true;
+  $("#ember-summary").textContent = "";
+  $("#ember-findings").innerHTML = "";
+  $("#ember-next").innerHTML = "";
+  $("#ember-letter").textContent = "";
+  $("#ember-meta").textContent = "";
+}
+
+function renderEmberResult(result: EmberResult): void {
+  $("#ember-summary").textContent = result.review.summary;
+  const box = $("#ember-findings");
+  box.innerHTML = "";
+  for (const f of result.review.findings) {
+    const div = document.createElement("div");
+    div.className = `finding ${f.severity}`;
+    const sev = document.createElement("span");
+    sev.className = `sev ${f.severity}`;
+    sev.textContent = f.severity;
+    const title = document.createElement("strong");
+    title.textContent = f.title;
+    const detail = document.createElement("p");
+    detail.textContent = f.detail;
+    div.append(sev, title, detail);
+    box.appendChild(div);
+  }
+  const ol = $("#ember-next");
+  ol.innerHTML = "";
+  for (const step of result.review.nextSteps) {
+    const li = document.createElement("li");
+    li.textContent = step;
+    ol.appendChild(li);
+  }
+  $("#ember-letter").textContent = result.review.draftLetter;
+  const usage = result.usage;
+  const tokens = usage ? ` · ${usage.inputTokens ?? "?"} in / ${usage.outputTokens ?? "?"} out tokens` : "";
+  $("#ember-meta").textContent = `${result.model} · 1 request${tokens}`;
+  $("#ember-result").hidden = false;
+}
+
+async function runEmberReview(): Promise<void> {
+  const key = loadEmberKey(localStorage);
+  if (!key) {
+    $<HTMLDetailsElement>("#settings").open = true;
+    setEmberStatus("Add your Model API key in Settings first.", true);
+    $<HTMLInputElement>("#model-key").focus();
+    return;
+  }
+  if (entries.length === 0) {
+    setEmberStatus("Add at least one charge before asking Ember.", true);
+    return;
+  }
+  const signature = JSON.stringify(buildCaseSnapshot(entries));
+  const reviewBtn = $<HTMLButtonElement>("#ember-review");
+  const cancelBtn = $<HTMLButtonElement>("#ember-cancel");
+  clearEmberResult();
+  setEmberStatus("Asking Muse Ember… one request.");
+  reviewBtn.disabled = true;
+  cancelBtn.hidden = false;
+  emberAbort = new AbortController();
+  try {
+    const result = await reviewCaseWithEmber({ apiKey: key, entries, signal: emberAbort.signal });
+    reviewedSignature = signature;
+    renderEmberResult(result);
+    setEmberStatus("Done — one request.");
+  } catch (err) {
+    if (err instanceof EmberError && err.kind === "aborted") {
+      setEmberStatus("Request cancelled.");
+    } else if (err instanceof EmberError) {
+      if (err.kind === "no_key") $<HTMLDetailsElement>("#settings").open = true;
+      setEmberStatus(err.message, true);
+    } else {
+      setEmberStatus("Something went wrong talking to Muse Ember.", true);
+    }
+  } finally {
+    emberAbort = null;
+    reviewBtn.disabled = false;
+    cancelBtn.hidden = true;
+  }
+}
+
 /* ---------------- render ---------------- */
 
 function statusBadge(e: Entry): string {
@@ -338,6 +447,16 @@ export function render(): void {
     };
     div.append(" ", mergeBtn, " ", no);
     cands.appendChild(div);
+  }
+
+  const snapshot = buildCaseSnapshot(entries);
+  const signature = JSON.stringify(snapshot);
+  $("#ember-payload").textContent =
+    entries.length === 0 ? "(empty case — nothing to send yet)" : JSON.stringify(snapshot, null, 2);
+  if (reviewedSignature && reviewedSignature !== signature) {
+    reviewedSignature = null;
+    clearEmberResult();
+    setEmberStatus("Case changed — run the review again.");
   }
 }
 
@@ -497,6 +616,39 @@ function bindEvents(): void {
   });
 
   $("#restart-tour").addEventListener("click", () => startTour());
+
+  $("#model-key-save").addEventListener("click", () => {
+    const input = $<HTMLInputElement>("#model-key");
+    try {
+      saveEmberKey(localStorage, input.value);
+      input.value = "";
+      refreshKeyStatus();
+      setEmberStatus("Key saved — you can run the review.");
+    } catch (err) {
+      const el = $("#model-key-status");
+      el.textContent = err instanceof Error ? err.message : "Could not save that key.";
+      el.className = "error";
+    }
+  });
+
+  $("#model-key-forget").addEventListener("click", () => {
+    forgetEmberKey(localStorage);
+    refreshKeyStatus();
+    setEmberStatus("Key removed.");
+  });
+
+  $("#ember-review").addEventListener("click", () => void runEmberReview());
+  $("#ember-cancel").addEventListener("click", () => emberAbort?.abort());
+
+  $("#ember-copy").addEventListener("click", async () => {
+    const letter = $("#ember-letter").textContent ?? "";
+    try {
+      await navigator.clipboard.writeText(letter);
+      setEmberStatus("Letter copied.");
+    } catch {
+      setEmberStatus("Could not copy — select the letter and copy it manually.", true);
+    }
+  });
 }
 
 /* ---------------- guided tour (intro.js) ---------------- */
@@ -509,22 +661,32 @@ function startTour(): void {
     {
       element: '[data-tour="dropzone"]',
       intro: "Drop everything here — clinic invoices, card receipts, insurer statements (EOBs). Files never leave this machine.",
+      position: "bottom",
     },
     {
-      element: '[data-tour="add-form"]',
+      element: "#add-btn",
       intro: "Describe the charge: clinic, date, total, and what insurance already paid. Dropped files pick up these details.",
+      position: "top",
     },
     {
-      element: '[data-tour="summary"]',
+      element: "#summary-grid",
       intro: "This is the answer: what was billed, what insurance paid, and what you still owe.",
+      position: "bottom",
     },
     {
-      element: '[data-tour="case-table"]',
+      element: "#table-section h2",
       intro: "Your one reconciled case. Probable duplicates are flagged for you to confirm — nothing is ever silently merged.",
+      position: "bottom",
     },
     {
-      element: '[data-tour="restart-tour"]',
+      element: "#ember-review",
+      intro: "Optional: Muse Ember reads only this reconciled summary — never your files — and explains what you owe, flags anything odd, and drafts a letter. Add your own Model API key in Settings to run it.",
+      position: "top",
+    },
+    {
+      element: "#restart-tour",
       intro: "Replay this tour any time from here. Done — drop your first document to begin.",
+      position: "bottom",
     },
   ];
   introJs
@@ -549,6 +711,7 @@ async function boot(): Promise<void> {
   entries = (((await idbAll(db, "entries")) as Entry[]) ?? []).map(normalizeEntry);
   bindEvents();
   render();
+  refreshKeyStatus();
   if (shouldAutoStart(localStorage.getItem(TOUR_SEEN_KEY), entries.length)) {
     startTour();
   }

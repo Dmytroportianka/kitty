@@ -11,7 +11,8 @@
     "test:watch": "bun test --watch src",
     "test:e2e": "playwright test",
     "test:visual": "playwright test tests/e2e/visual.spec.ts",
-    "build:pages": "bun scripts/build-pages.ts"
+    "build:pages": "bun scripts/build-pages.ts",
+    "demo:record": "bun scripts/record-demo.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

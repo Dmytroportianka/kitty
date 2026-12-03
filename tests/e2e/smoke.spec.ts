@@ -23,10 +23,10 @@ test("smoke: add, dedupe, merge, unmerge, tour, persistence", async ({ page, con
   await expect(page.locator("#empty-state")).toBeVisible();
   await expect(page.locator(".introjs-tooltip")).toBeVisible({ timeout: 10_000 });
 
-  // Step through all 5 tour tooltips, asserting each renders.
-  for (let i = 0; i < 5; i++) {
+  // Step through all 6 tour tooltips, asserting each renders.
+  for (let i = 0; i < 6; i++) {
     await expect(page.locator(".introjs-tooltip").first()).toBeVisible();
-    const isLast = i === 4;
+    const isLast = i === 5;
     await page.locator(isLast ? ".introjs-donebutton" : ".introjs-nextbutton").click();
   }
   await expect(page.locator(".introjs-tooltip")).toHaveCount(0);
@@ -81,9 +81,9 @@ test("smoke: add, dedupe, merge, unmerge, tour, persistence", async ({ page, con
   // Restart tour from the button and step through again.
   await page.click('[data-tour="restart-tour"]');
   await expect(page.locator(".introjs-tooltip")).toBeVisible({ timeout: 10_000 });
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     await expect(page.locator(".introjs-tooltip").first()).toBeVisible();
-    const isLast = i === 4;
+    const isLast = i === 5;
     await page.locator(isLast ? ".introjs-donebutton" : ".introjs-nextbutton").click();
   }
   await expect(page.locator(".introjs-tooltip")).toHaveCount(0);

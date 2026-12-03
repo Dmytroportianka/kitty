@@ -7,3 +7,6 @@ playwright-report/
 blob-results/
 data/
 .codetree/
+.env
+.env.*
+!.env.example
